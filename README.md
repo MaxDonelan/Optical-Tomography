@@ -1,6 +1,6 @@
 ### Optical Tomography
 
-![Animation of calculated Phi from many initial light source positions](images/animation/phi.gif)
+![Animation of calculated Phi from many initial light source positions](./images/animation/phi.gif)
 
 This repository holds code for implementing the forward problem of optical tomography. That is to say, it holds the code to simulate the propagation of light in a medium given initial optical properties and light sources.
 
