@@ -6,7 +6,7 @@ import scipy.sparse as sp
 from scipy.linalg import inv, solve
 
 import optical_tomography.matrix_assembly as ma
-from optical_tomography.model_region import get_absorption, get_diffusion
+import optical_tomography.model_region as mr
 from optical_tomography.mesh_creation import Mesh, CircularMesh, plot_function_on_mesh
 
 
@@ -21,10 +21,10 @@ def optical_tomography_forward(mesh: Mesh, absorption, diffusion, sources: np.nd
     """
     # should be able to take in multiple sets of sources at a time to avoid recomputing the inverse
     def absorption_func(u1, u2, triangle, i, j, boundary):
-        return ma.send_func_to_cartesian_coords(absorption, triangle, u1, u2) * ma.phi(u1, u2, i, boundary[i]) * ma.phi(u1, u2, j, boundary[j])
+        return mr.c * ma.send_func_to_cartesian_coords(absorption, triangle, u1, u2) * ma.phi(u1, u2, i, boundary[i]) * ma.phi(u1, u2, j, boundary[j])
 
     def diffusion_func(u1, u2, triangle, i, j, boundary):
-        return ma.send_func_to_cartesian_coords(diffusion, triangle, u1, u2) * la.multi_dot([ma.gradient_phi(u1, u2, i, boundary[i]) @ ma.inverse_J_gK(triangle), ma.gradient_phi(u1, u2, j, boundary[j]) @ ma.inverse_J_gK(triangle)])
+        return mr.c * ma.send_func_to_cartesian_coords(diffusion, triangle, u1, u2) * la.multi_dot([ma.gradient_phi(u1, u2, i, boundary[i]) @ ma.inverse_J_gK(triangle), ma.gradient_phi(u1, u2, j, boundary[j]) @ ma.inverse_J_gK(triangle)])
 
     C = ma.calculate_global_matrix(mesh=mesh, func=absorption_func)
     K = ma.calculate_global_matrix(mesh=mesh, func=diffusion_func)
@@ -62,11 +62,11 @@ def generate_equidistant_sources(radius, n, values, offset = 0):
 
 if __name__ == "__main__":
     mesh = CircularMesh(25, (0,0), 25)
-    absorption_func = lambda u1, u2, triangle, i, j, boundary: ma.send_func_to_cartesian_coords(get_absorption, triangle, u1, u2) * ma.phi(u1, u2, i, boundary[i]) * ma.phi(u1, u2, j, boundary[j])
+    absorption_func = lambda u1, u2, triangle, i, j, boundary: ma.send_func_to_cartesian_coords(mr.get_absorption, triangle, u1, u2) * ma.phi(u1, u2, i, boundary[i]) * ma.phi(u1, u2, j, boundary[j])
     C = ma.calculate_global_matrix(mesh=mesh,
                                 func=absorption_func)
 
-    diffusion_func = lambda u1, u2, triangle, i, j, boundary: ma.send_func_to_cartesian_coords(get_diffusion, triangle, u1, u2) * la.multi_dot([ma.gradient_phi(u1, u2, i, boundary[i]) @ ma.inverse_J_gK(triangle), ma.gradient_phi(u1, u2, j, boundary[j]) @ ma.inverse_J_gK(triangle)])
+    diffusion_func = lambda u1, u2, triangle, i, j, boundary: ma.send_func_to_cartesian_coords(mr.get_diffusion, triangle, u1, u2) * la.multi_dot([ma.gradient_phi(u1, u2, i, boundary[i]) @ ma.inverse_J_gK(triangle), ma.gradient_phi(u1, u2, j, boundary[j]) @ ma.inverse_J_gK(triangle)])
     K = ma.calculate_global_matrix(mesh=mesh,
                                 func=diffusion_func)
 
