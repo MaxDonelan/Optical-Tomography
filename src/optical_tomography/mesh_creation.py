@@ -58,15 +58,15 @@ def plot_mesh(mesh: Mesh, savefile):
     fig.savefig(savefile, dpi = 250)
 
 
-def plot_function_on_mesh(mesh: Mesh, z, savefile, log_scale=False, title=None):
+def plot_function_on_mesh(mesh: Mesh, z, savefile, log_scale=False, title=None, legend=None):
     fig, ax = plt.subplots()
     if log_scale:
-        z = np.log(z + 1e-10)
+        z = np.log(z + 1e-16)
     tri = Triangulation(x=mesh.coords[:, 0], y=mesh.coords[:, 1], triangles=mesh.triangles)
     ax.set_aspect("equal")
     if title is not None:
         ax.set_title(title)
-    fig.colorbar(ax.tricontourf(tri, z))
+    fig.colorbar(ax.tricontourf(tri, z), label = legend)
     fig.savefig(savefile, dpi=250)
 
 

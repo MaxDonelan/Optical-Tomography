@@ -15,7 +15,7 @@ def get_absorption(x, y):
         absorption = 0.025
     else:
         absorption = 0.0
-    return absorption * c
+    return absorption
 
 
 def get_scattering(x, y):
@@ -31,12 +31,12 @@ def get_scattering(x, y):
 
 
 def get_diffusion(x, y):
-    absorption = get_absorption(x, y) / c # remove the scaling by c
+    absorption = get_absorption(x, y)
     scattering = get_scattering(x, y)
     if absorption == 0.0 and scattering == 0.0: # i.e. we're outside region of interest
         diffusion = 0.0
     else:
-        diffusion = c / (3 * (absorption + scattering)) # assuming \bar{f} = 0
+        diffusion = 1.0 / (3.0 * (absorption + scattering)) # assuming \bar{f} = 0
     return diffusion
 
 
